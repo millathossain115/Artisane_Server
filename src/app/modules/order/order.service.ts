@@ -29,6 +29,8 @@ import type {
   ICreateShipmentPayload,
   IOrder,
   IOrderItem,
+  TOrderStatus,
+  TPaymentStatus,
 } from './order.interface.js';
 import { Order } from './order.model.js';
 
@@ -61,6 +63,37 @@ type TSslcommerzValidationResponse = {
   bank_tran_id?: string;
   card_type?: string;
   risk_level?: string;
+};
+
+const getSingleQueryValue = (value: unknown) =>
+  typeof value === 'string' ? value.trim() : '';
+
+const getOrderListFilter = (
+  query: Record<string, unknown>,
+  baseFilter: Record<string, unknown> = {},
+) => {
+  const orderStatus = getSingleQueryValue(query.orderStatus);
+  const paymentStatus = getSingleQueryValue(query.paymentStatus);
+  const filter: Record<string, unknown> = {
+    ...baseFilter,
+    isDeleted: false,
+  };
+
+  if (
+    orderStatus &&
+    Object.values(ORDER_STATUS).includes(orderStatus as TOrderStatus)
+  ) {
+    filter.orderStatus = orderStatus;
+  }
+
+  if (
+    paymentStatus &&
+    Object.values(PAYMENT_STATUS).includes(paymentStatus as TPaymentStatus)
+  ) {
+    filter.paymentStatus = paymentStatus;
+  }
+
+  return filter;
 };
 
 const SSLCOMMERZ_BASE_URL = config.sslcommerz.is_live
@@ -797,10 +830,11 @@ const getMyOrdersFromDB = async (
   query: Record<string, unknown>,
 ) => {
   const { page, limit, skip } = calculatePagination(query);
+  const filter = getOrderListFilter(query, { user: userId });
   const [total, result] = await Promise.all([
-    Order.countDocuments({ user: userId, isDeleted: false }),
+    Order.countDocuments(filter),
     populateOrder(
-      Order.find({ user: userId, isDeleted: false })
+      Order.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit),
@@ -815,10 +849,11 @@ const getMyOrdersFromDB = async (
 
 const getAllOrdersFromDB = async (query: Record<string, unknown>) => {
   const { page, limit, skip } = calculatePagination(query);
+  const filter = getOrderListFilter(query);
   const [total, result] = await Promise.all([
-    Order.countDocuments({ isDeleted: false }),
+    Order.countDocuments(filter),
     populateOrder(
-      Order.find({ isDeleted: false })
+      Order.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit),
