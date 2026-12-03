@@ -1,20 +1,20 @@
 import mongoose, { Query } from 'mongoose';
 import config from '../../config/index.js';
 import AppError from '../../errors/appError.js';
+import { sendOrderInvoiceEmail } from '../../utils/email.js';
 import {
   buildPaginationMeta,
   calculatePagination,
 } from '../../utils/pagination.js';
-import { sendOrderInvoiceEmail } from '../../utils/email.js';
-import { createPaymentLog } from '../paymentLog/paymentLog.service.js';
-import { Product } from '../product/product.model.js';
-import { PromoBanner } from '../promo/promo.model.js';
-import { ShippingServices } from '../shipping/shipping.service.js';
 import type {
   IActivityLogContext,
   TActivityActorRole,
 } from '../activityLog/activityLog.interface.js';
 import { ActivityLogServices } from '../activityLog/activityLog.service.js';
+import { createPaymentLog } from '../paymentLog/paymentLog.service.js';
+import { Product } from '../product/product.model.js';
+import { PromoBanner } from '../promo/promo.model.js';
+import { ShippingServices } from '../shipping/shipping.service.js';
 import { isAdminRole } from '../user/user.constant.js';
 import { User } from '../user/user.model.js';
 import {
@@ -834,10 +834,7 @@ const getMyOrdersFromDB = async (
   const [total, result] = await Promise.all([
     Order.countDocuments(filter),
     populateOrder(
-      Order.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
+      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
     ),
   ]);
 
@@ -853,10 +850,7 @@ const getAllOrdersFromDB = async (query: Record<string, unknown>) => {
   const [total, result] = await Promise.all([
     Order.countDocuments(filter),
     populateOrder(
-      Order.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
+      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
     ),
   ]);
 
