@@ -1,5 +1,6 @@
 import express from 'express';
 import type { Application, NextFunction, Request, Response } from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import { openApiDocument } from './app/docs/openapi.js';
 import {
@@ -15,11 +16,15 @@ import { uploadBaseDir } from './app/utils/uploadPaths.js';
 
 const app: Application = express();
 
-// Parsers
+// Parsers & compression
+app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
-app.use('/uploads', express.static(uploadBaseDir));
+app.use(
+  '/uploads',
+  express.static(uploadBaseDir, { maxAge: '7d', etag: true }),
+);
 
 // Application routes
 app.get('/', (req: Request, res: Response) => {

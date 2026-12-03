@@ -81,4 +81,9 @@ productSchema.path('images').validate((value: string[]) => {
   );
 }, 'Images must contain valid URLs');
 
+productSchema.index({ isDeleted: 1, createdAt: -1 });
+productSchema.index({ isDeleted: 1, category: 1, price: 1 });
+productSchema.index({ isDeleted: 1, price: 1 });
+productSchema.index({ isDeleted: 1, name: 1 });
+
 export const Product = model<IProduct>('Product', productSchema);

@@ -76,10 +76,9 @@ const getSingleProductFromDB = async (id: string) => {
     ? { $or: [{ _id: id }, { slug: id }], isDeleted: false }
     : { slug: id, isDeleted: false };
 
-  const result = await Product.findOne(filter).populate(
-    'category',
-    'name slug',
-  );
+  const result = await Product.findOne(filter)
+    .populate('category', 'name slug')
+    .lean();
   return result;
 };
 

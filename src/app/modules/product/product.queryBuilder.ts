@@ -111,16 +111,17 @@ export const buildProductAggregationPipeline = (
     typeof minRating === 'number' && !Number.isNaN(minRating)
       ? { averageRating: { $gte: minRating } }
       : null;
+  const isCompact = query.compact === 'true' || query.compact === true;
+  const needsPreLookup =
+    ratingMatchStage !== null || query.sortBy === 'rating';
 
-  return [
-    {
-      $match: matchStage,
-    },
+  const enrichmentStages: PipelineStage.FacetPipelineStage[] = [
     {
       $lookup: {
         from: 'categories',
         localField: 'category',
         foreignField: '_id',
+        pipeline: [{ $project: { name: 1, slug: 1 } }],
         as: 'category',
       },
     },
@@ -145,6 +146,7 @@ export const buildProductAggregationPipeline = (
               },
             },
           },
+          { $project: { rating: 1 } },
         ],
         as: 'reviews',
       },
@@ -168,13 +170,36 @@ export const buildProductAggregationPipeline = (
       $project: {
         reviews: 0,
         seedSource: 0,
+        ...(isCompact ? { description: 0 } : {}),
       },
     },
-    ...(ratingMatchStage ? [{ $match: ratingMatchStage }] : []),
+  ];
+
+  if (needsPreLookup) {
+    return [
+      { $match: matchStage },
+      ...enrichmentStages,
+      ...(ratingMatchStage ? [{ $match: ratingMatchStage }] : []),
+      {
+        $facet: {
+          meta: [{ $count: 'total' }],
+          data: [{ $sort: sortStage }, { $skip: skip }, { $limit: limit }],
+        },
+      },
+    ];
+  }
+
+  return [
+    { $match: matchStage },
     {
       $facet: {
         meta: [{ $count: 'total' }],
-        data: [{ $sort: sortStage }, { $skip: skip }, { $limit: limit }],
+        data: [
+          { $sort: sortStage },
+          { $skip: skip },
+          { $limit: limit },
+          ...enrichmentStages,
+        ],
       },
     },
   ];

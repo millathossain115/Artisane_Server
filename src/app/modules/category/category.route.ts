@@ -1,5 +1,6 @@
 import express from 'express';
 import auth from '../../middlewares/auth.js';
+import cachePublic from '../../middlewares/cachePublic.js';
 import uploadCategoryImage from '../../middlewares/uploadCategoryImage.js';
 import validateRequest from '../../middlewares/validateRequest.js';
 import { USER_ROLE } from '../user/user.constant.js';
@@ -15,8 +16,8 @@ router.post(
   validateRequest(CategoryValidations.createCategoryValidationSchema),
   CategoryControllers.createCategory,
 );
-router.get('/', CategoryControllers.getAllCategories);
-router.get('/:id', CategoryControllers.getSingleCategory);
+router.get('/', cachePublic(), CategoryControllers.getAllCategories);
+router.get('/:id', cachePublic(), CategoryControllers.getSingleCategory);
 router.patch(
   '/:id',
   auth(USER_ROLE.admin),

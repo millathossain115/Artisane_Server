@@ -56,7 +56,7 @@ const normalizeHeroPayload = (
 });
 
 const getHomeHero = async () => {
-  const hero = await HomeHeroContent.findOne().sort({ updatedAt: -1 });
+  const hero = await HomeHeroContent.findOne().sort({ updatedAt: -1 }).lean();
   return hero;
 };
 

@@ -56,4 +56,7 @@ const categorySchema = new Schema<ICategory>(
   },
 );
 
+categorySchema.index({ isDeleted: 1, name: 1 });
+categorySchema.index({ isDeleted: 1, createdAt: -1 });
+
 export const Category = model<ICategory>('Category', categorySchema);

@@ -1,5 +1,6 @@
 import express from 'express';
 import auth from '../../middlewares/auth.js';
+import cachePublic from '../../middlewares/cachePublic.js';
 import uploadProductImages from '../../middlewares/uploadProductImages.js';
 import validateRequest from '../../middlewares/validateRequest.js';
 import { USER_ROLE } from '../user/user.constant.js';
@@ -15,8 +16,8 @@ router.post(
   validateRequest(ProductValidations.createProductValidationSchema),
   ProductControllers.createProduct,
 );
-router.get('/', ProductControllers.getAllProducts);
-router.get('/:id', ProductControllers.getSingleProduct);
+router.get('/', cachePublic(), ProductControllers.getAllProducts);
+router.get('/:id', cachePublic(), ProductControllers.getSingleProduct);
 router.patch(
   '/:id',
   auth(USER_ROLE.admin),
