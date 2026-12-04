@@ -2,6 +2,7 @@ import express from 'express';
 import type { Application, NextFunction, Request, Response } from 'express';
 import compression from 'compression';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import { openApiDocument } from './app/docs/openapi.js';
 import {
   renderSwaggerHtml,
@@ -12,6 +13,7 @@ import ensureDatabaseConnected from './app/middlewares/ensureDatabaseConnected.j
 import globalErrorHandler from './app/middlewares/globalErrorHandler.js';
 import notFoundRoute from './app/middlewares/notFoundRoute.js';
 import router from './app/routes/index.js';
+import { connectToDatabase } from './app/utils/database.js';
 import { uploadBaseDir } from './app/utils/uploadPaths.js';
 
 const app: Application = express();
@@ -37,6 +39,26 @@ app.get('/health', (req: Request, res: Response) => {
     message: 'Artisane Server is running',
   });
 });
+
+app.get(
+  '/health/db',
+  async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      await connectToDatabase();
+      const db = mongoose.connection.db;
+      if (!db) {
+        throw new Error('Database connection is not initialized');
+      }
+      await db.admin().ping();
+      res.status(200).json({
+        success: true,
+        message: 'Database is awake',
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 app.get('/openapi.json', (req: Request, res: Response) => {
   res.status(200).json(openApiDocument);

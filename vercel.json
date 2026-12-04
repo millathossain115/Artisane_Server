@@ -17,5 +17,11 @@
       "source": "/(.*)",
       "destination": "/api/index.js"
     }
+  ],
+  "crons": [
+    {
+      "path": "/health/db",
+      "schedule": "0 0 * * *"
+    }
   ]
 }
