@@ -229,16 +229,20 @@ npm install
 npm run dev
 ```
 
-4. Open the health route.
+4. Open the health routes.
 
 ```txt
-GET http://localhost:5000/
+GET http://localhost:5000/health
+GET http://localhost:5000/health/db
 ```
 
-Expected response:
+Expected response from `/health/db`:
 
-```txt
-Artisane Server is running
+```json
+{
+  "success": true,
+  "message": "Database is awake"
+}
 ```
 
 For production-style local execution:
@@ -691,6 +695,7 @@ Notes:
 - `.env` and `.env.*` are ignored except `.env.example`.
 - Uploaded or seeded local files under `uploads/` are ignored by git.
 - On Vercel, `uploadBaseDir` uses the OS temp directory; otherwise it uses the project root.
+- `vercel.json` configures a daily Vercel Cron job (`0 0 * * *`) calling `GET /health/db`, which connects to MongoDB and runs an admin `ping` command without reading or modifying any user/application data to prevent database auto-pausing.
 
 ## Known Maintenance Notes
 
